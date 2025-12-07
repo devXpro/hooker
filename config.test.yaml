@@ -1,0 +1,21 @@
+server:
+  host: "127.0.0.1"
+  port: "8080"
+
+logging:
+  file_path: "./logs/hooker.log"
+  level: "info"
+
+webhooks:
+  - token: "test-echo"
+    description: "Simple echo test"
+    command: "echo 'Hello from Hooker!'"
+
+  - token: "test-params"
+    description: "Test with parameters"
+    command: "echo 'Name: {{name}}, Value: {{value}}'"
+
+  - token: "test-date"
+    description: "Show current date"
+    command: "date"
+

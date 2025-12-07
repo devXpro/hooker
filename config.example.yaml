@@ -1,0 +1,61 @@
+# Hooker Configuration Example
+
+server:
+  host: "0.0.0.0"
+  port: "8080"
+
+logging:
+  file_path: "./logs/hooker.log"
+  level: "info"
+
+webhooks:
+  # Deploy frontend application
+  - token: "deploy-frontend-prod"
+    description: "Deploy frontend to production"
+    command: "cd /var/www/frontend && git pull origin main && docker compose pull && docker compose up -d --build"
+
+  # Deploy backend with service parameter
+  - token: "deploy-backend-api"
+    description: "Deploy specific backend service"
+    command: "cd /var/www/backend && git pull origin main && docker compose build {{service}} && docker compose up -d {{service}}"
+
+  # Restart nginx
+  - token: "restart-nginx-server"
+    description: "Restart nginx service"
+    command: "sudo systemctl restart nginx"
+
+  # Clear application cache
+  - token: "clear-app-cache"
+    description: "Clear application cache"
+    command: "cd /var/www/app && php artisan cache:clear && php artisan config:clear"
+
+  # Database backup
+  - token: "backup-database"
+    description: "Create database backup"
+    command: "docker compose exec -T postgres pg_dump -U {{user}} {{database}} > /backups/db_$(date +%Y%m%d_%H%M%S).sql"
+
+  # Pull and restart specific docker service
+  - token: "update-service"
+    description: "Update and restart docker service"
+    command: "cd /var/www/{{project}} && docker compose pull {{service}} && docker compose up -d {{service}}"
+
+  # Run database migrations
+  - token: "run-migrations"
+    description: "Run database migrations"
+    command: "cd /var/www/app && docker compose exec -T app php artisan migrate --force"
+
+  # Cleanup old docker images
+  - token: "cleanup-docker"
+    description: "Remove unused docker images"
+    command: "docker image prune -af --filter 'until=72h'"
+
+  # Restart application with environment
+  - token: "restart-app"
+    description: "Restart application in specific environment"
+    command: "cd /var/www/{{app}} && docker compose -f docker-compose.{{env}}.yml restart"
+
+  # Git pull and rebuild
+  - token: "git-pull-rebuild"
+    description: "Pull latest code and rebuild"
+    command: "cd {{path}} && git pull origin {{branch}} && docker compose build && docker compose up -d"
+
